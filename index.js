@@ -23,7 +23,7 @@ app.use(cookieParser());
 
 // Configured CORS to allow HTTP-Only Cookies
 app.use(cors({
-  origin: ['http://localhost:3000'], // Your Next.js frontend URL
+  origin: ['http://localhost:3000','https://studynook-client-jet.vercel.app'], // Your Next.js frontend URL
   credentials: true
 }));
 
