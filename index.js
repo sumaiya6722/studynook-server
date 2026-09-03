@@ -24,7 +24,7 @@ app.use(cookieParser());
 
 // Configured CORS to allow HTTP-Only Cookies
 app.use(cors({
-  origin: ['http://localhost:3000','https://studynook-client-jet.vercel.app'], // Your Next.js frontend URL
+  origin: ['http://localhost:3000', 'https://studynook-client-jet.vercel.app'], // Your Next.js frontend URL
   credentials: true
 }));
 
@@ -114,11 +114,27 @@ async function run() {
     // Create Room (Protected)
     app.post('/rooms', verifyToken, async (req, res) => {
       try {
-        const formData = { ...req.body, ownerId: req.user.id };
+        // 1. Extract owner identifier from middleware or payload fallback
+        const ownerId = req.user?.id || req.user?.email || req.body?.userEmail;
+
+        if (!ownerId) {
+          return res.status(401).json({ message: "Unauthorized: No valid user ID found" });
+        }
+
+        // 2. Clean up request payload before saving to MongoDB
+        const { user, userEmail, userId, ...roomData } = req.body;
+
+        const formData = {
+          ...roomData,
+          ownerId,
+          ownerEmail: req.user?.email || userEmail || null,
+          createdAt: new Date(),
+        };
+
         const result = await roomCollection.insertOne(formData);
-        res.status(201).send(result);
+        res.status(201).json(result);
       } catch (error) {
-        res.status(500).send({ message: "Failed to add room", error: error.message });
+        res.status(500).json({ message: "Failed to add room", error: error.message });
       }
     });
 
