@@ -22,11 +22,25 @@ const isProduction = process.env.NODE_ENV === 'production';
 app.use(express.json());
 app.use(cookieParser());
 
-// Configured CORS to allow HTTP-Only Cookies
-app.use(cors({
-  origin: ['http://localhost:3000', 'https://studynook-client-jet.vercel.app'], // Your Next.js frontend URL
-  credentials: true
-}));
+// Configured CORS to handle Credentials and Custom Headers
+app.use(
+  cors({
+    origin: [
+      'http://localhost:3000',
+      'https://studynook-client-jet.vercel.app'
+    ],
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'x-user-email',
+      'x-user-id'
+    ]
+  })
+);
+
+
 
 // Base Health Check Route
 app.get('/', (req, res) => {
